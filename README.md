@@ -35,3 +35,7 @@ repositories.
 Runs on `ubuntu-latest` (Linux x64) and Apple silicon macOS runners. The CLI's
 output is written to the job summary. Self-hosted runs report their status to
 OllyGarden; findings stay in the job output.
+
+## License
+
+© OllyGarden, Inc. All rights reserved. Use is subject to OllyGarden's [Terms of Service](https://ollygarden.app/terms) or your written agreement with OllyGarden. See [LICENSE.md](LICENSE.md).
