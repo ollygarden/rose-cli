@@ -43,6 +43,35 @@ Runs on `ubuntu-latest` (Linux x64) and Apple silicon macOS runners. The CLI's
 output is written to the job summary. Self-hosted runs report their status to
 OllyGarden; findings stay in the job output.
 
+## GitLab CI
+
+Include the template and extend `.rose` in your job. Pin `main` to a commit SHA
+if you want the template itself to stay fixed.
+
+```yaml
+include:
+  - remote: https://raw.githubusercontent.com/ollygarden/rose-cli/main/templates/gitlab/rose.gitlab-ci.yml
+
+rose-review:
+  extends: .rose
+  rules:
+    - when: manual
+```
+
+Add `OLLYGARDEN_API_KEY` and `OPENROUTER_API_KEY` as masked CI/CD variables
+(Settings → CI/CD → Variables).
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `ROSE_COMMAND` | `review` | `review`, `fix` or `instrumentation` |
+| `ROSE_VERSION` | `latest` | Rose CLI release tag, e.g. `v0.6.72` |
+| `ROSE_MODEL` | CLI default | `<provider>/<model-id>[:<thinking>]` |
+| `OLLYGARDEN_API_URL` | `https://api.ollygarden.cloud` | OllyGarden API base URL |
+
+The template sets `image`, `script` and `artifacts`; overriding them breaks it.
+Use `before_script` and `after_script` for your own steps. It runs on Linux x64
+runners, and the CLI's output is saved as the `rose-output.txt` artifact.
+
 ## License
 
 © OllyGarden, Inc. All rights reserved. Use is subject to OllyGarden's [Terms of Service](https://ollygarden.app/terms) or your written agreement with OllyGarden. See [LICENSE.md](LICENSE.md).

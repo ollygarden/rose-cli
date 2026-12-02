@@ -1,0 +1,31 @@
+# Rose job template. Include it and extend `.rose`; see the README's GitLab CI section.
+.rose:
+  image: buildpack-deps:bookworm-scm
+  timeout: 75m
+  variables:
+    ROSE_COMMAND: review
+    ROSE_VERSION: latest
+    ROSE_MODEL: ""
+  script:
+    - |
+      set -euo pipefail
+      # The release's installer verifies the archive against its SHA256SUMS.
+      if [ "$ROSE_VERSION" = latest ]; then
+        url=https://github.com/ollygarden/rose-cli/releases/latest/download/install.sh
+      else
+        url="https://github.com/ollygarden/rose-cli/releases/download/${ROSE_VERSION}/install.sh"
+      fi
+      export ROSE_CLI_INSTALL_DIR="$(mktemp -d)"
+      curl -fsSL --proto '=https' --tlsv1.2 "$url" | sh -s -- "$ROSE_VERSION"
+      export PATH="$ROSE_CLI_INSTALL_DIR:$PATH"
+      # The runner's origin URL can carry the job token; Rose reads the remote.
+      git remote set-url origin "${CI_SERVER_URL}/${CI_PROJECT_PATH}.git"
+      set -- "$ROSE_COMMAND"
+      if [ -n "$ROSE_MODEL" ]; then set -- "$@" -m "$ROSE_MODEL"; fi
+      status=0
+      rose "$@" | tee rose-output.txt || status=$?
+      exit "$status"
+  artifacts:
+    when: always
+    paths:
+      - rose-output.txt
