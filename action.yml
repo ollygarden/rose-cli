@@ -4,9 +4,6 @@ inputs:
   command:
     description: "Rose command to run: review, fix or instrumentation."
     required: true
-  github-token:
-    description: Token that can read ollygarden/rose releases.
-    required: true
   ollygarden-api-key:
     description: OllyGarden organization API key.
     required: true
@@ -17,7 +14,7 @@ inputs:
     description: "Overrides all default models: <provider>/<model-id>[:<thinking>]."
     required: false
   version:
-    description: Rose release tag, e.g. v0.6.62, or latest.
+    description: Rose CLI release tag, e.g. v0.6.72, or latest.
     default: latest
   api-url:
     description: OllyGarden API base URL.
@@ -28,24 +25,17 @@ runs:
     - name: Install Rose
       shell: bash
       env:
-        GH_TOKEN: ${{ inputs.github-token }}
         VERSION: ${{ inputs.version }}
       run: |
         set -euo pipefail
-        case "$RUNNER_OS-$RUNNER_ARCH" in
-          Linux-X64) platform=linux-x64 ;;
-          macOS-ARM64) platform=darwin-arm64 ;;
-          *) echo "::error::Rose has no build for $RUNNER_OS $RUNNER_ARCH"; exit 1 ;;
-        esac
+        # The release's installer verifies the archive against its SHA256SUMS.
+        if [ "$VERSION" = latest ]; then
+          url=https://github.com/ollygarden/rose-cli/releases/latest/download/install.sh
+        else
+          url="https://github.com/ollygarden/rose-cli/releases/download/${VERSION}/install.sh"
+        fi
         dir="$RUNNER_TEMP/rose"
-        mkdir -p "$dir"
-        tag=()
-        if [ "$VERSION" != latest ]; then tag=("$VERSION"); fi
-        gh release download ${tag[@]+"${tag[@]}"} -R ollygarden/rose -D "$dir" --clobber \
-          -p "rose_*_${platform}.tar.gz" -p SHA256SUMS
-        archive="$(cd "$dir" && ls rose_*_"${platform}".tar.gz)"
-        (cd "$dir" && grep "  ${archive}\$" SHA256SUMS | shasum -a 256 -c -)
-        tar -xzf "$dir/$archive" -C "$dir"
+        curl -fsSL --proto '=https' --tlsv1.2 "$url" | ROSE_CLI_INSTALL_DIR="$dir" sh -s -- "$VERSION"
         echo "$dir" >> "$GITHUB_PATH"
     - name: Run Rose
       shell: bash

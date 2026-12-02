@@ -1,9 +1,21 @@
 # rose-cli
 
-Rose CLI binaries and templates for self-hosting Rose in your environment.
+Rose CLI binaries and templates for running Rose in your environment.
 
-> Internal use only for now: the action downloads the CLI from the private
-> `ollygarden/rose` releases.
+## Install
+
+```sh
+curl -fsSL https://github.com/ollygarden/rose-cli/releases/latest/download/install.sh | sh
+```
+
+The installer verifies the download against the release's `SHA256SUMS` and
+installs `rose` to `~/.local/bin`, or over an existing `rose` on your `PATH`.
+Set `ROSE_CLI_INSTALL_DIR` to choose another directory. To install a specific
+version, pass it to the installer: `sh -s -- v0.6.72`. Builds are published for
+macOS (Apple silicon) and Linux (x64).
+
+Update with `rose update`. Each release's notes show how to verify its
+signature with cosign.
 
 ## GitHub Actions
 
@@ -13,23 +25,18 @@ Copy [templates/github/rose-review.yml](templates/github/rose-review.yml) to
 
 | Secret | Description |
 | --- | --- |
-| `OLLYGARDEN_ROSE_RELEASES_TOKEN` | Fine-grained token with `Contents: read` on `ollygarden/rose` |
 | `OLLYGARDEN_API_KEY` | OllyGarden organization API key |
 | `OPENROUTER_API_KEY` | OpenRouter key for the default models |
-
-The automatic `GITHUB_TOKEN` cannot read `ollygarden/rose` releases from other
-repositories.
 
 ### Action inputs
 
 | Input | Required | Default | Description |
 | --- | --- | --- | --- |
 | `command` | Yes | | `review`, `fix` or `instrumentation` |
-| `github-token` | Yes | | Token that can read `ollygarden/rose` releases |
 | `ollygarden-api-key` | Yes | | OllyGarden organization API key |
 | `openrouter-api-key` | Yes | | OpenRouter key for the default models |
 | `model` | No | CLI default | `<provider>/<model-id>[:<thinking>]` |
-| `version` | No | `latest` | Rose release tag, e.g. `v0.6.62` |
+| `version` | No | `latest` | Rose CLI release tag, e.g. `v0.6.72` |
 | `api-url` | No | `https://api.ollygarden.cloud` | OllyGarden API base URL |
 
 Runs on `ubuntu-latest` (Linux x64) and Apple silicon macOS runners. The CLI's
@@ -38,4 +45,4 @@ OllyGarden; findings stay in the job output.
 
 ## License
 
-© OllyGarden, Inc. All rights reserved. Use is subject to OllyGarden's [Terms of Service](https://ollygarden.app/terms) or your written agreement with OllyGarden. See [LICENSE.md](LICENSE.md).
+© OllyGarden, Inc. All rights reserved. Use is subject to OllyGarden's [Terms of Service](https://ollygarden.app/terms) or your written agreement with OllyGarden. See [LICENSE.md](LICENSE.md), or run `rose license`.
