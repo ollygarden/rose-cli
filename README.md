@@ -42,7 +42,8 @@ Copy [templates/github/rose-review.yml](templates/github/rose-review.yml) to
 Runs on `ubuntu-latest` (Linux x64) and Apple silicon macOS runners. The CLI's
 output is written to the job summary. A `review` also writes its findings as
 JSON, prints that JSON at the end of the job log and exposes its path as the
-`review-json` step output. Self-hosted runs report their status to OllyGarden;
+`review-json` step output. This needs a Rose CLI release that supports `--output`; older versions
+write no JSON and the step skips it. Self-hosted runs report their status to OllyGarden;
 findings stay in the job output.
 
 The log shows each phase and a line per minute while one runs. Set

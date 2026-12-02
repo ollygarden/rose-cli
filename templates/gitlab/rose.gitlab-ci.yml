@@ -53,6 +53,8 @@ spec:
       set -- "$ROSE_INPUT_COMMAND"
       if [ -n "$ROSE_INPUT_MODEL" ]; then set -- "$@" -m "$ROSE_INPUT_MODEL"; fi
       # Review also writes its findings as JSON, printed after the run and kept as an artifact.
+      # Remove a file left by an earlier run so only this run's findings are printed.
+      rm -f rose-review.json
       if [ "$ROSE_INPUT_COMMAND" = review ]; then set -- "$@" --output rose-review.json; fi
       status=0
       rose "$@" | tee rose-output.txt || status=$?

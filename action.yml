@@ -57,6 +57,8 @@ runs:
         output="$RUNNER_TEMP/rose-output.txt"
         # Review also writes its findings as JSON, printed after the run and exposed as an output.
         review_json="$RUNNER_TEMP/rose-review.json"
+        # An earlier step in this job may have left one; only this run's findings count.
+        rm -f "$review_json"
         if [ "$COMMAND" = review ]; then args+=(--output "$review_json"); fi
         status=0
         rose "${args[@]}" | tee "$output" || status=$?
