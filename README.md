@@ -46,8 +46,8 @@ OllyGarden; findings stay in the job output.
 ## GitLab CI
 
 Include the template with the same inputs as the GitHub Action, then extend
-`.rose` in your job. Pin `main` to a commit SHA if you want the template itself
-to stay fixed.
+`.rose-<command>` in your job. Include it once per command to run several. Pin
+`main` to a commit SHA if you want the template itself to stay fixed.
 
 ```yaml
 include:
@@ -56,9 +56,19 @@ include:
       command: review
       ollygarden-api-key: $OLLYGARDEN_API_KEY
       openrouter-api-key: $OPENROUTER_API_KEY
+  - remote: https://raw.githubusercontent.com/ollygarden/rose-cli/main/templates/gitlab/rose.gitlab-ci.yml
+    inputs:
+      command: fix
+      ollygarden-api-key: $OLLYGARDEN_API_KEY
+      openrouter-api-key: $OPENROUTER_API_KEY
 
 rose-review:
-  extends: .rose
+  extends: .rose-review
+  rules:
+    - when: manual
+
+rose-fix:
+  extends: .rose-fix
   rules:
     - when: manual
 ```

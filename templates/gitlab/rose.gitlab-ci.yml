@@ -1,9 +1,11 @@
-# Rose job template. Include it with inputs and extend `.rose`; see the README's
-# GitLab CI section. The inputs match the GitHub Action's.
+# Rose job template. Include it with inputs and extend `.rose-<command>`, such as
+# `.rose-review`; see the README's GitLab CI section. The inputs match the GitHub
+# Action's. Include it once per command to run several.
 spec:
   inputs:
     command:
       description: "Rose command to run: review, fix or instrumentation."
+      options: [review, fix, instrumentation]
     ollygarden-api-key:
       description: OllyGarden organization API key.
     openrouter-api-key:
@@ -18,7 +20,7 @@ spec:
       description: OllyGarden API base URL.
       default: ""
 ---
-.rose:
+.rose-$[[ inputs.command ]]:
   image: buildpack-deps:bookworm-scm
   timeout: 75m
   # Inputs only reach the script through variables, so their values are never
