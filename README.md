@@ -45,12 +45,17 @@ OllyGarden; findings stay in the job output.
 
 ## GitLab CI
 
-Include the template and extend `.rose` in your job. Pin `main` to a commit SHA
-if you want the template itself to stay fixed.
+Include the template with the same inputs as the GitHub Action, then extend
+`.rose` in your job. Pin `main` to a commit SHA if you want the template itself
+to stay fixed.
 
 ```yaml
 include:
   - remote: https://raw.githubusercontent.com/ollygarden/rose-cli/main/templates/gitlab/rose.gitlab-ci.yml
+    inputs:
+      command: review
+      ollygarden-api-key: $OLLYGARDEN_API_KEY
+      openrouter-api-key: $OPENROUTER_API_KEY
 
 rose-review:
   extends: .rose
@@ -59,18 +64,13 @@ rose-review:
 ```
 
 Add `OLLYGARDEN_API_KEY` and `OPENROUTER_API_KEY` as masked CI/CD variables
-(Settings → CI/CD → Variables).
+(Settings → CI/CD → Variables). The inputs are the
+same as the [Action inputs](#action-inputs).
 
-| Variable | Default | Description |
-| --- | --- | --- |
-| `ROSE_COMMAND` | `review` | `review`, `fix` or `instrumentation` |
-| `ROSE_VERSION` | `latest` | Rose CLI release tag, e.g. `v0.6.72` |
-| `ROSE_MODEL` | CLI default | `<provider>/<model-id>[:<thinking>]` |
-| `OLLYGARDEN_API_URL` | `https://api.ollygarden.cloud` | OllyGarden API base URL |
-
-The template sets `image`, `script` and `artifacts`; overriding them breaks it.
-Use `before_script` and `after_script` for your own steps. It runs on Linux x64
-runners, and the CLI's output is saved as the `rose-output.txt` artifact.
+The template sets `image`, `variables`, `script` and `artifacts`; overriding them
+breaks it. Use `before_script` and `after_script` for your own steps. It runs on
+Linux x64 runners, and the CLI's output is saved as the `rose-output.txt`
+artifact.
 
 ## License
 
