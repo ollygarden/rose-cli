@@ -40,8 +40,14 @@ Copy [templates/github/rose-review.yml](templates/github/rose-review.yml) to
 | `api-url` | No | `https://api.ollygarden.cloud` | OllyGarden API base URL |
 
 Runs on `ubuntu-latest` (Linux x64) and Apple silicon macOS runners. The CLI's
-output is written to the job summary. Self-hosted runs report their status to
-OllyGarden; findings stay in the job output.
+output is written to the job summary. A `review` also writes its findings as
+JSON, prints that JSON at the end of the job log and exposes its path as the
+`review-json` step output. Self-hosted runs report their status to OllyGarden;
+findings stay in the job output.
+
+The log shows each phase and a line per minute while one runs. Set
+`ROSE_VERBOSITY: verbose` in the job's `env` to also print every agent
+session's text and tool calls.
 
 ## GitLab CI
 
@@ -80,7 +86,9 @@ same as the [Action inputs](#action-inputs).
 The template sets `image`, `variables`, `script` and `artifacts`; overriding them
 breaks it. Use `before_script` and `after_script` for your own steps. It runs on
 Linux x64 runners, and the CLI's output is saved as the `rose-output.txt`
-artifact.
+artifact. A `review` also saves its findings as the `rose-review.json` artifact
+and prints that JSON at the end of the job log. Set the job variable
+`ROSE_VERBOSITY: verbose` to print every agent session's text and tool calls.
 
 ## License
 

@@ -52,10 +52,14 @@ spec:
       export OLLYGARDEN_API_URL="$ROSE_INPUT_API_URL"
       set -- "$ROSE_INPUT_COMMAND"
       if [ -n "$ROSE_INPUT_MODEL" ]; then set -- "$@" -m "$ROSE_INPUT_MODEL"; fi
+      # Review also writes its findings as JSON, printed after the run and kept as an artifact.
+      if [ "$ROSE_INPUT_COMMAND" = review ]; then set -- "$@" --output rose-review.json; fi
       status=0
       rose "$@" | tee rose-output.txt || status=$?
+      if [ -f rose-review.json ]; then cat rose-review.json; fi
       exit "$status"
   artifacts:
     when: always
     paths:
       - rose-output.txt
+      - rose-review.json

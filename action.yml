@@ -19,6 +19,10 @@ inputs:
   api-url:
     description: OllyGarden API base URL.
     required: false
+outputs:
+  review-json:
+    description: Path of the review's findings as JSON; set when command is review and the file was written.
+    value: ${{ steps.run.outputs.review-json }}
 runs:
   using: composite
   steps:
@@ -38,6 +42,7 @@ runs:
         curl -fsSL --proto '=https' --tlsv1.2 "$url" | ROSE_CLI_INSTALL_DIR="$dir" sh -s -- "$VERSION"
         echo "$dir" >> "$GITHUB_PATH"
     - name: Run Rose
+      id: run
       shell: bash
       env:
         COMMAND: ${{ inputs.command }}
@@ -50,7 +55,14 @@ runs:
         args=("$COMMAND")
         if [ -n "$MODEL" ]; then args+=(-m "$MODEL"); fi
         output="$RUNNER_TEMP/rose-output.txt"
+        # Review also writes its findings as JSON, printed after the run and exposed as an output.
+        review_json="$RUNNER_TEMP/rose-review.json"
+        if [ "$COMMAND" = review ]; then args+=(--output "$review_json"); fi
         status=0
         rose "${args[@]}" | tee "$output" || status=$?
         { echo "## Rose $COMMAND"; echo '```text'; cat "$output"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        if [ -f "$review_json" ]; then
+          cat "$review_json"
+          echo "review-json=$review_json" >> "$GITHUB_OUTPUT"
+        fi
         exit "$status"
