@@ -84,4 +84,4 @@ artifact.
 
 ## License
 
-© OllyGarden, Inc. All rights reserved. Use is subject to OllyGarden's [Terms of Service](https://ollygarden.app/terms) or your written agreement with OllyGarden. See [LICENSE.md](LICENSE.md), or run `rose license`.
+© OllyGarden, Inc. All rights reserved. Use is subject to OllyGarden's [Terms of Service](https://ollygarden.app/terms) or your written agreement with OllyGarden. See [LICENSE.md](LICENSE.md).
