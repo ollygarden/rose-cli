@@ -1,0 +1,61 @@
+# Rose job template. Include it with inputs and extend `.rose-<command>`, such as
+# `.rose-review`; see the README's GitLab CI section. The inputs match the GitHub
+# Action's. Include it once per command to run several.
+spec:
+  inputs:
+    command:
+      description: "Rose command to run: review, fix or instrumentation."
+      options: [review, fix, instrumentation]
+    ollygarden-api-key:
+      description: OllyGarden organization API key.
+    openrouter-api-key:
+      description: OpenRouter key for the default models.
+    model:
+      description: "Overrides all default models: <provider>/<model-id>[:<thinking>]."
+      default: ""
+    version:
+      description: Rose release tag, e.g. v0.6.72, or latest.
+      default: latest
+    api-url:
+      description: OllyGarden API base URL.
+      default: ""
+---
+.rose-$[[ inputs.command ]]:
+  image: buildpack-deps:bookworm-scm
+  timeout: 75m
+  # Inputs only reach the script through variables, so their values are never
+  # interpolated into shell code. Key inputs such as $OLLYGARDEN_API_KEY expand
+  # at run time, keeping masked values out of the pipeline config.
+  variables:
+    ROSE_INPUT_COMMAND: $[[ inputs.command ]]
+    ROSE_INPUT_MODEL: $[[ inputs.model ]]
+    ROSE_INPUT_VERSION: $[[ inputs.version ]]
+    ROSE_INPUT_API_URL: $[[ inputs.api-url ]]
+    ROSE_INPUT_OLLYGARDEN_API_KEY: $[[ inputs.ollygarden-api-key ]]
+    ROSE_INPUT_OPENROUTER_API_KEY: $[[ inputs.openrouter-api-key ]]
+  script:
+    - |
+      set -euo pipefail
+      # The release's installer verifies the archive against its SHA256SUMS.
+      if [ "$ROSE_INPUT_VERSION" = latest ]; then
+        url=https://github.com/ollygarden/rose-cli/releases/latest/download/install.sh
+      else
+        url="https://github.com/ollygarden/rose-cli/releases/download/${ROSE_INPUT_VERSION}/install.sh"
+      fi
+      export ROSE_CLI_INSTALL_DIR="$(mktemp -d)"
+      curl -fsSL --proto '=https' --tlsv1.2 "$url" | sh -s -- "$ROSE_INPUT_VERSION"
+      export PATH="$ROSE_CLI_INSTALL_DIR:$PATH"
+      # The runner's origin URL can carry the job token; Rose reads the remote.
+      git remote set-url origin "${CI_SERVER_URL}/${CI_PROJECT_PATH}.git"
+      export OLLYGARDEN_API_KEY="$ROSE_INPUT_OLLYGARDEN_API_KEY"
+      export OPENROUTER_API_KEY="$ROSE_INPUT_OPENROUTER_API_KEY"
+      export OLLYGARDEN_API_URL="$ROSE_INPUT_API_URL"
+      set -- "$ROSE_INPUT_COMMAND"
+      if [ -n "$ROSE_INPUT_MODEL" ]; then set -- "$@" -m "$ROSE_INPUT_MODEL"; fi
+      status=0
+      rose "$@" | tee rose-output.txt || status=$?
+      exit "$status"
+  artifacts:
+    when: always
+    paths:
+      - rose-output.txt
