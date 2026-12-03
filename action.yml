@@ -13,6 +13,9 @@ inputs:
   model:
     description: "Overrides all default models: <provider>/<model-id>[:<thinking>]."
     required: false
+  verbose:
+    description: "Set to true to print every agent session's text and tool calls."
+    default: "false"
   version:
     description: Rose CLI release tag, e.g. v0.6.72, or latest.
     default: latest
@@ -47,6 +50,7 @@ runs:
       env:
         COMMAND: ${{ inputs.command }}
         MODEL: ${{ inputs.model }}
+        VERBOSE: ${{ inputs.verbose }}
         OLLYGARDEN_API_KEY: ${{ inputs.ollygarden-api-key }}
         OLLYGARDEN_API_URL: ${{ inputs.api-url }}
         OPENROUTER_API_KEY: ${{ inputs.openrouter-api-key }}
@@ -54,6 +58,7 @@ runs:
         set -euo pipefail
         args=("$COMMAND")
         if [ -n "$MODEL" ]; then args+=(-m "$MODEL"); fi
+        if [ "$VERBOSE" = true ]; then args+=(--verbose); fi
         output="$RUNNER_TEMP/rose-output.txt"
         # Review also writes its findings as JSON, printed after the run and exposed as an output.
         review_json="$RUNNER_TEMP/rose-review.json"

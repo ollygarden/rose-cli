@@ -13,6 +13,10 @@ spec:
     model:
       description: "Overrides all default models: <provider>/<model-id>[:<thinking>]."
       default: ""
+    verbose:
+      description: "Print every agent session's text and tool calls."
+      type: boolean
+      default: false
     version:
       description: Rose release tag, e.g. v0.6.72, or latest.
       default: latest
@@ -29,6 +33,7 @@ spec:
   variables:
     ROSE_INPUT_COMMAND: $[[ inputs.command ]]
     ROSE_INPUT_MODEL: $[[ inputs.model ]]
+    ROSE_INPUT_VERBOSE: $[[ inputs.verbose ]]
     ROSE_INPUT_VERSION: $[[ inputs.version ]]
     ROSE_INPUT_API_URL: $[[ inputs.api-url ]]
     ROSE_INPUT_OLLYGARDEN_API_KEY: $[[ inputs.ollygarden-api-key ]]
@@ -52,6 +57,7 @@ spec:
       export OLLYGARDEN_API_URL="$ROSE_INPUT_API_URL"
       set -- "$ROSE_INPUT_COMMAND"
       if [ -n "$ROSE_INPUT_MODEL" ]; then set -- "$@" -m "$ROSE_INPUT_MODEL"; fi
+      if [ "$ROSE_INPUT_VERBOSE" = true ]; then set -- "$@" --verbose; fi
       # Review also writes its findings as JSON, printed after the run and kept as an artifact.
       # Remove a file left by an earlier run so only this run's findings are printed.
       rm -f rose-review.json

@@ -36,6 +36,7 @@ Copy [templates/github/rose-review.yml](templates/github/rose-review.yml) to
 | `ollygarden-api-key` | Yes | | OllyGarden organization API key |
 | `openrouter-api-key` | Yes | | OpenRouter key for the default models |
 | `model` | No | CLI default | `<provider>/<model-id>[:<thinking>]` |
+| `verbose` | No | `false` | `true` prints every agent session's text and tool calls |
 | `version` | No | `latest` | Rose CLI release tag, e.g. `v0.6.72` |
 | `api-url` | No | `https://api.ollygarden.cloud` | OllyGarden API base URL |
 
@@ -46,9 +47,9 @@ JSON, prints that JSON at the end of the job log and exposes its path as the
 write no JSON and the step skips it. Self-hosted runs report their status to OllyGarden;
 findings stay in the job output.
 
-The log shows each phase and a line per minute while one runs. Set
-`ROSE_VERBOSITY: verbose` in the job's `env` to also print every agent
-session's text and tool calls.
+The log shows each phase and a line per minute while one runs. Set the
+`verbose` input to `true` to also print every agent session's text and tool
+calls.
 
 ## GitLab CI
 
@@ -88,8 +89,7 @@ The template sets `image`, `variables`, `script` and `artifacts`; overriding the
 breaks it. Use `before_script` and `after_script` for your own steps. It runs on
 Linux x64 runners, and the CLI's output is saved as the `rose-output.txt`
 artifact. A `review` also saves its findings as the `rose-review.json` artifact
-and prints that JSON at the end of the job log. Set the job variable
-`ROSE_VERBOSITY: verbose` to print every agent session's text and tool calls.
+and prints that JSON at the end of the job log.
 
 ## License
 
