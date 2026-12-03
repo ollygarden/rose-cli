@@ -36,12 +36,20 @@ Copy [templates/github/rose-review.yml](templates/github/rose-review.yml) to
 | `ollygarden-api-key` | Yes | | OllyGarden organization API key |
 | `openrouter-api-key` | Yes | | OpenRouter key for the default models |
 | `model` | No | CLI default | `<provider>/<model-id>[:<thinking>]` |
+| `verbose` | No | `false` | `true` prints every agent session's text and tool calls |
 | `version` | No | `latest` | Rose CLI release tag, e.g. `v0.6.72` |
 | `api-url` | No | `https://api.ollygarden.cloud` | OllyGarden API base URL |
 
 Runs on `ubuntu-latest` (Linux x64) and Apple silicon macOS runners. The CLI's
-output is written to the job summary. Self-hosted runs report their status to
-OllyGarden; findings stay in the job output.
+output is written to the job summary. A `review` also writes its findings as
+JSON, prints that JSON at the end of the job log and exposes its path as the
+`review-json` step output. This needs a Rose CLI release that supports `--output`; older versions
+write no JSON and the step skips it. Self-hosted runs report their status to OllyGarden;
+findings stay in the job output.
+
+The log shows each phase and a line per minute while one runs. Set the
+`verbose` input to `true` to also print every agent session's text and tool
+calls.
 
 ## GitLab CI
 
@@ -80,7 +88,8 @@ same as the [Action inputs](#action-inputs).
 The template sets `image`, `variables`, `script` and `artifacts`; overriding them
 breaks it. Use `before_script` and `after_script` for your own steps. It runs on
 Linux x64 runners, and the CLI's output is saved as the `rose-output.txt`
-artifact.
+artifact. A `review` also saves its findings as the `rose-review.json` artifact
+and prints that JSON at the end of the job log.
 
 ## License
 
